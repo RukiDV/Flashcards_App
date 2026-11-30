@@ -5,6 +5,17 @@ import { validateNewCard } from "./validateCard.js";
 // The router is mounted behind requireAuth in app.ts, so every route in it is protected.
 export const cardsRouter = Router();
 
+// GET /api/cards: list the cards of the logged-in user (and only theirs)
+cardsRouter.get("/", async (_req, res) => {
+  // The filter { owner } is what keeps other users' cards out of the list.
+  // Newest cards first.
+  const cards = await CardModel.find({ owner: res.locals.user.id }).sort({
+    _id: -1,
+  });
+
+  res.status(200).json(cards.map(toCard));
+});
+
 // POST /api/cards: create a card for the logged-in user
 cardsRouter.post("/", async (req, res) => {
   const result = validateNewCard(req.body);
