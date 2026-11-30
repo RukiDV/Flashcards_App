@@ -1,5 +1,6 @@
 import useSWR from 'swr'
 import { fetchMe, signInWithGitHub, signOut } from './api'
+import Cards from './Cards'
 
 function App() {
   // SWR calls fetchMe and gives us data, error and a way to reload.
@@ -40,6 +41,7 @@ function App() {
           )}
           <p>Logged in as {user.name}</p>
           <button onClick={handleLogout}>Log out</button>
+          <Cards />
         </div>
       )}
     </main>

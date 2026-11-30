@@ -4,6 +4,59 @@ export type User = {
   image: string | null
 }
 
+// The Card type as the frontend uses it. The backend has its own copy on purpose.
+export type Card = {
+  id: string
+  question: string
+  answer: string
+  topic: string
+  known: boolean
+}
+
+// What the form sends when creating a card
+export type NewCard = {
+  question: string
+  answer: string
+  topic: string
+}
+
+// Reads the { error: "message" } the backend sends on failure.
+// Falls back to a generic message if the body is not what we expect.
+async function readErrorMessage(response: Response): Promise<string> {
+  try {
+    const body = await response.json()
+    if (typeof body.error === 'string') {
+      return body.error
+    }
+  } catch {
+    // body was not JSON, use the fallback below
+  }
+  return `Request failed with status ${response.status}`
+}
+
+// Loads the cards of the logged-in user.
+export async function fetchCards(): Promise<Card[]> {
+  const response = await fetch('/api/cards')
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response))
+  }
+  return response.json()
+}
+
+// Creates a card. If the backend answers 400, the error carries its message,
+// so the form can show it to the user.
+export async function createCard(card: NewCard): Promise<Card> {
+  const response = await fetch('/api/cards', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(card),
+  })
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response))
+  }
+  return response.json()
+}
+
 // Asks the backend who is logged in.
 // Returns the user, or null if nobody is logged in (401).
 // Throws if the backend cannot be reached or answers with another error.
