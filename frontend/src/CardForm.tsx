@@ -38,7 +38,7 @@ function CardForm({ onCreated }: CardFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="card-form" onSubmit={handleSubmit}>
       <h2>Add a card</h2>
 
       <label>
@@ -56,7 +56,11 @@ function CardForm({ onCreated }: CardFormProps) {
         <input value={topic} onChange={(e) => setTopic(e.target.value)} />
       </label>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
 
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Adding...' : 'Add card'}
