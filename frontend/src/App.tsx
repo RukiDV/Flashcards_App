@@ -14,36 +14,47 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>Flashcards</h1>
+    <main className="app">
+      <header className="app-header">
+        <h1>Flashcards</h1>
 
-      {isLoading && <p>Loading...</p>}
+        {user && (
+          <div className="user">
+            {/* image can be null if the GitHub account has no avatar */}
+            {user.image && (
+              <img
+                src={user.image}
+                alt={`Profile picture of ${user.name}`}
+                width={36}
+                height={36}
+              />
+            )}
+            <span className="user-name">{user.name}</span>
+            <button className="secondary" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
+        )}
+      </header>
+
+      {isLoading && <p className="muted">Loading...</p>}
 
       {/* Backend unreachable: do NOT show the login button, we don't know the state */}
-      {error && <p role="alert">Cannot reach the server. Please try again later.</p>}
+      {error && (
+        <p className="error" role="alert">
+          Cannot reach the server. Please try again later.
+        </p>
+      )}
 
       {/* Backend answered "not logged in" (user is null) */}
       {!isLoading && !error && user === null && (
-        <button onClick={signInWithGitHub}>Log in with GitHub</button>
-      )}
-
-      {user && (
-        <div>
-          {/* image can be null if the GitHub account has no avatar */}
-          {user.image && (
-            <img
-              src={user.image}
-              alt={`Profile picture of ${user.name}`}
-              width={48}
-              height={48}
-              style={{ borderRadius: '50%' }}
-            />
-          )}
-          <p>Logged in as {user.name}</p>
-          <button onClick={handleLogout}>Log out</button>
-          <Cards />
+        <div className="panel">
+          <p>Log in to manage your own flashcards.</p>
+          <button onClick={signInWithGitHub}>Log in with GitHub</button>
         </div>
       )}
+
+      {user && <Cards />}
     </main>
   )
 }
