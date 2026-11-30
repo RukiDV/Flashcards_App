@@ -4,14 +4,23 @@ import CardForm from './CardForm'
 
 // Only rendered for a logged-in user, so it can safely load the cards.
 function Cards() {
-  const { data: cards, mutate } = useSWR('/api/cards', fetchCards)
+  const { data: cards, error, isLoading, mutate } = useSWR('/api/cards', fetchCards)
 
-  return (
-    <section>
-      {/* After a card is created, reload the list from the server */}
-      <CardForm onCreated={() => mutate()} />
-
-      <h2>My cards</h2>
+  // Decide what to show in the list area. Only one of these applies at a time.
+  let content
+  if (isLoading) {
+    content = <p>Loading cards...</p>
+  } else if (error) {
+    content = (
+      <div role="alert">
+        <p>Could not load your cards. Is the server running?</p>
+        <button onClick={() => mutate()}>Try again</button>
+      </div>
+    )
+  } else if (cards?.length === 0) {
+    content = <p>You have no cards yet. Add your first card above.</p>
+  } else {
+    content = (
       <ul>
         {cards?.map((card) => (
           <li key={card.id}>
@@ -20,6 +29,16 @@ function Cards() {
           </li>
         ))}
       </ul>
+    )
+  }
+
+  return (
+    <section>
+      {/* After a card is created, reload the list from the server */}
+      <CardForm onCreated={() => mutate()} />
+
+      <h2>My cards</h2>
+      {content}
     </section>
   )
 }
