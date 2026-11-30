@@ -2,6 +2,7 @@ import { toNodeHandler } from "better-auth/node";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { auth } from "./auth.js";
+import { cardsRouter } from "./cardsRouter.js";
 import { requireAuth } from "./requireAuth.js";
 
 export const app = express();
@@ -22,6 +23,9 @@ app.get("/api/me", requireAuth, (_req, res) => {
   const { id, name, image } = res.locals.user;
   res.status(200).json({ id, name, image });
 });
+
+// Every route in cardsRouter requires a login (401 otherwise)
+app.use("/api/cards", requireAuth, cardsRouter);
 
 // Order matters: Express checks middleware top to bottom.
 // Everything below must stay AFTER all routes.

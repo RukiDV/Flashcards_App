@@ -1,15 +1,33 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { SWRConfig } from 'swr'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
-describe('App', () => {
-  it('renders the app title', () => {
-    // Render the component into a simulated browser document
-    render(<App />)
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
-    // Find the heading the way a user sees it, by its role and text
+describe('App', () => {
+  it('renders the title and the login button when nobody is logged in', async () => {
+    // No backend in tests: fake fetch answering "401 not logged in"
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(null, { status: 401 })),
+    )
+
+    // A fresh SWR cache for every test, so tests don't affect each other
+    render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <App />
+      </SWRConfig>,
+    )
+
     expect(
       screen.getByRole('heading', { name: 'Flashcards' }),
+    ).toBeInTheDocument()
+    // findBy... waits until the element appears (the fetch is async)
+    expect(
+      await screen.findByRole('button', { name: 'Log in with GitHub' }),
     ).toBeInTheDocument()
   })
 })
