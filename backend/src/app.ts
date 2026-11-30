@@ -1,7 +1,13 @@
+import { toNodeHandler } from "better-auth/node";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
+import { auth } from "./auth.js";
 
 export const app = express();
+
+// Better Auth handles /api/auth/* (login, callback, logout, session).
+// It must come BEFORE express.json(), because it reads the raw request body itself.
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
