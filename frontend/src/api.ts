@@ -74,6 +74,15 @@ export async function updateCard(id: string, card: CardUpdate): Promise<Card> {
   return response.json()
 }
 
+// Deletes one card. The backend answers 204 without a body on success,
+// so there is nothing to parse here.
+export async function deleteCard(id: string): Promise<void> {
+  const response = await fetch(`/api/cards/${id}`, { method: 'DELETE' })
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response))
+  }
+}
+
 // Asks the backend who is logged in.
 // Returns the user, or null if nobody is logged in (401).
 // Throws if the backend cannot be reached or answers with another error.

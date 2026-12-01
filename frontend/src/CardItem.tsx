@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { updateCard } from './api'
+import { deleteCard, updateCard } from './api'
 import type { Card } from './api'
 import CardEditForm from './CardEditForm'
 
@@ -24,6 +24,21 @@ function CardItem({ card, onChanged }: CardItemProps) {
         topic: card.topic,
         known: !card.known,
       })
+      onChanged()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong')
+    }
+  }
+
+  async function handleDelete() {
+    // Deleting cannot be undone, so ask first. Cancel means: do nothing.
+    if (!window.confirm('Delete this card?')) {
+      return
+    }
+
+    setError(null)
+    try {
+      await deleteCard(card.id)
       onChanged()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -66,6 +81,9 @@ function CardItem({ card, onChanged }: CardItemProps) {
           </label>
           <button className="secondary" onClick={() => setIsEditing(true)}>
             Edit
+          </button>
+          <button className="secondary danger" onClick={handleDelete}>
+            Delete
           </button>
         </div>
       </div>

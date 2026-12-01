@@ -206,6 +206,15 @@ input:focus {
   color: var(--text-muted);
 }
 
+/* Red text for destructive actions like Delete */
+button.danger {
+  color: var(--danger-text);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
 /* Edit form inside a card (the card already is the box, so no extra border) */
 .edit-form {
   display: flex;
