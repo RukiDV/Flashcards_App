@@ -204,3 +204,35 @@ input:focus {
 .muted {
   color: var(--text-muted);
 }
+
+/* Bottom row of a card: topic on the left, known checkbox on the right */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.card-footer .topic {
+  margin-top: 0;
+}
+
+.known-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+/* A known card is shown a bit quieter */
+.card.known {
+  opacity: 0.65;
+}

@@ -1,6 +1,7 @@
 import useSWR from 'swr'
 import { fetchCards } from './api'
 import CardForm from './CardForm'
+import CardItem from './CardItem'
 
 // Only rendered for a logged-in user, so it can safely load the cards.
 function Cards() {
@@ -25,11 +26,7 @@ function Cards() {
     content = (
       <ul className="card-list">
         {cards?.map((card) => (
-          <li className="card" key={card.id}>
-            <p className="card-question">{card.question}</p>
-            <p className="card-answer">{card.answer}</p>
-            {card.topic && <span className="topic">{card.topic}</span>}
-          </li>
+          <CardItem key={card.id} card={card} onChanged={() => mutate()} />
         ))}
       </ul>
     )
