@@ -1,6 +1,7 @@
 import { Router } from "express";
+import mongoose from "mongoose";
 import { CardModel, toCard } from "./cardModel.js";
-import { validateNewCard } from "./validateCard.js";
+import { validateCardUpdate, validateNewCard } from "./validateCard.js";
 
 // The router is mounted behind requireAuth in app.ts, so every route in it is protected.
 export const cardsRouter = Router();
@@ -14,6 +15,38 @@ cardsRouter.get("/", async (_req, res) => {
   });
 
   res.status(200).json(cards.map(toCard));
+});
+
+// PUT /api/cards/:id: replace question, answer, topic and known of one of my cards
+cardsRouter.put("/:id", async (req, res) => {
+  const { id } = req.params;
+
+  // Not a valid id: same answer as an unknown id, so nothing leaks
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  const result = validateCardUpdate(req.body);
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+
+  // Match the id AND the owner: a card of another user simply is not found.
+  // returnDocument: "after" gives back the card as it is after the update.
+  const card = await CardModel.findOneAndUpdate(
+    { _id: id, owner: res.locals.user.id },
+    result.data,
+    { returnDocument: "after" },
+  );
+
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  res.status(200).json(toCard(card));
 });
 
 // POST /api/cards: create a card for the logged-in user

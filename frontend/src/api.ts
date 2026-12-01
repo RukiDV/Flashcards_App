@@ -20,6 +20,10 @@ export type NewCard = {
   topic: string
 }
 
+// What an update sends: the same fields as a new card, plus known.
+// PUT replaces the whole card, so all four fields are always sent.
+export type CardUpdate = NewCard & { known: boolean }
+
 // Reads the { error: "message" } the backend sends on failure.
 // Falls back to a generic message if the body is not what we expect.
 async function readErrorMessage(response: Response): Promise<string> {
@@ -48,6 +52,19 @@ export async function fetchCards(): Promise<Card[]> {
 export async function createCard(card: NewCard): Promise<Card> {
   const response = await fetch('/api/cards', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(card),
+  })
+  if (!response.ok) {
+    throw new Error(await readErrorMessage(response))
+  }
+  return response.json()
+}
+
+// Replaces all fields of one card. Throws with the backend's message on failure.
+export async function updateCard(id: string, card: CardUpdate): Promise<Card> {
+  const response = await fetch(`/api/cards/${id}`, {
+    method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(card),
   })
