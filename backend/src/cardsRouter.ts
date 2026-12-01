@@ -49,6 +49,31 @@ cardsRouter.put("/:id", async (req, res) => {
   res.status(200).json(toCard(card));
 });
 
+// DELETE /api/cards/:id: delete one of my cards
+cardsRouter.delete("/:id", async (req, res) => {
+  const { id } = req.params;
+
+  // Not a valid id: same answer as an unknown id, so nothing leaks
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  // Match the id AND the owner: a card of another user simply is not found
+  const card = await CardModel.findOneAndDelete({
+    _id: id,
+    owner: res.locals.user.id,
+  });
+
+  if (!card) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+
+  // 204 means success without a body
+  res.status(204).send();
+});
+
 // POST /api/cards: create a card for the logged-in user
 cardsRouter.post("/", async (req, res) => {
   const result = validateNewCard(req.body);
