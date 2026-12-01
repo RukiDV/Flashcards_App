@@ -79,6 +79,30 @@ h2 {
   font-size: 0.9rem;
 }
 
+/* Navigation between Cards and Practice */
+.nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nav a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.nav a:hover {
+  background: var(--border);
+}
+
+/* NavLink adds the class "active" to the link of the current page */
+.nav a.active {
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Buttons */
 button {
   font: inherit;

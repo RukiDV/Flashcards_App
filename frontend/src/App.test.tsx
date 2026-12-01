@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { SWRConfig } from 'swr'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -15,10 +16,13 @@ describe('App', () => {
       vi.fn().mockResolvedValue(new Response(null, { status: 401 })),
     )
 
-    // A fresh SWR cache for every test, so tests don't affect each other
+    // A fresh SWR cache for every test, so tests don't affect each other.
+    // MemoryRouter is a router without a browser address bar: App uses routes.
     render(
       <SWRConfig value={{ provider: () => new Map() }}>
-        <App />
+        <MemoryRouter>
+          <App />
+        </MemoryRouter>
       </SWRConfig>,
     )
 

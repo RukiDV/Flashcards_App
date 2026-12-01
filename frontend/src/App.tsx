@@ -1,6 +1,8 @@
+import { Navigate, NavLink, Route, Routes } from 'react-router'
 import useSWR from 'swr'
 import { fetchMe, signInWithGitHub, signOut } from './api'
 import Cards from './Cards'
+import Practice from './Practice'
 
 function App() {
   // SWR calls fetchMe and gives us data, error and a way to reload.
@@ -54,7 +56,24 @@ function App() {
         </div>
       )}
 
-      {user && <Cards />}
+      {user && (
+        <>
+          <nav className="nav">
+            <NavLink to="/" end>
+              Cards
+            </NavLink>
+            <NavLink to="/practice">Practice</NavLink>
+          </nav>
+
+          {/* Shows exactly one of these, depending on the URL */}
+          <Routes>
+            <Route path="/" element={<Cards />} />
+            <Route path="/practice" element={<Practice />} />
+            {/* Any other address goes back to the start page */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </>
+      )}
     </main>
   )
 }
