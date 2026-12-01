@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { updateCard } from './api'
 import type { Card } from './api'
+import CardEditForm from './CardEditForm'
 
 type CardItemProps = {
   card: Card
@@ -8,8 +9,9 @@ type CardItemProps = {
   onChanged: () => void
 }
 
-// One card in the list.
+// One card in the list. It is either showing the card or editing it.
 function CardItem({ card, onChanged }: CardItemProps) {
+  const [isEditing, setIsEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleKnownChange() {
@@ -28,6 +30,23 @@ function CardItem({ card, onChanged }: CardItemProps) {
     }
   }
 
+  function handleSaved() {
+    setIsEditing(false)
+    onChanged()
+  }
+
+  if (isEditing) {
+    return (
+      <li className="card">
+        <CardEditForm
+          card={card}
+          onSaved={handleSaved}
+          onCancel={() => setIsEditing(false)}
+        />
+      </li>
+    )
+  }
+
   return (
     <li className={card.known ? 'card known' : 'card'}>
       <p className="card-question">{card.question}</p>
@@ -36,14 +55,19 @@ function CardItem({ card, onChanged }: CardItemProps) {
       <div className="card-footer">
         {card.topic ? <span className="topic">{card.topic}</span> : <span />}
 
-        <label className="known-label">
-          <input
-            type="checkbox"
-            checked={card.known}
-            onChange={handleKnownChange}
-          />
-          <span>Known</span>
-        </label>
+        <div className="card-actions">
+          <label className="known-label">
+            <input
+              type="checkbox"
+              checked={card.known}
+              onChange={handleKnownChange}
+            />
+            <span>Known</span>
+          </label>
+          <button className="secondary" onClick={() => setIsEditing(true)}>
+            Edit
+          </button>
+        </div>
       </div>
 
       {error && (

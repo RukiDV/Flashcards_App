@@ -135,7 +135,8 @@ button.secondary:hover:not(:disabled) {
   margin: 0;
 }
 
-.card-form label {
+.card-form label,
+.edit-form label {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -203,6 +204,20 @@ input:focus {
 
 .muted {
   color: var(--text-muted);
+}
+
+/* Edit form inside a card (the card already is the box, so no extra border) */
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-actions,
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* Bottom row of a card: topic on the left, known checkbox on the right */
