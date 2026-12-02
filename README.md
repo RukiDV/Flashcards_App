@@ -1,6 +1,6 @@
-# Flashcards App
+# FlashFlip
 
-A full-stack flashcard app. Users log in with GitHub and manage their own cards: a question on the front, an answer on the back. While practicing, a card can be marked as "known".
+FlashFlip is a full-stack flashcard app. Users log in with GitHub and manage their own cards: a question on the front, an answer on the back. While practicing, a card can be marked as "known".
 
 **Stack**
 

@@ -9,7 +9,7 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('renders the title and the login button when nobody is logged in', async () => {
+  it('renders the app name and the login button when nobody is logged in', async () => {
     // No backend in tests: fake fetch answering "401 not logged in"
     vi.stubGlobal(
       'fetch',
@@ -27,7 +27,7 @@ describe('App', () => {
     )
 
     expect(
-      screen.getByRole('heading', { name: 'Flashcards' }),
+      screen.getByRole('heading', { name: 'FlashFlip' }),
     ).toBeInTheDocument()
     // findBy... waits until the element appears (the fetch is async)
     expect(

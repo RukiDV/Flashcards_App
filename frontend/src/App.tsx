@@ -3,6 +3,7 @@ import useSWR from 'swr'
 import { fetchMe, signInWithGitHub, signOut } from './api'
 import Cards from './Cards'
 import { GitHubIcon } from './Icons'
+import { Wordmark } from './Logo'
 import Practice from './Practice'
 
 function App() {
@@ -19,7 +20,9 @@ function App() {
   return (
     <main className="app">
       <header className="app-header">
-        <h1>Flashcards</h1>
+        <h1>
+          <Wordmark />
+        </h1>
 
         {user && (
           <div className="user">
@@ -78,7 +81,7 @@ function App() {
 
           {/* Shows exactly one of these, depending on the URL */}
           <Routes>
-            <Route path="/" element={<Cards />} />
+            <Route path="/" element={<Cards userName={user.name} />} />
             <Route path="/practice" element={<Practice />} />
             {/* Any other address goes back to the start page */}
             <Route path="*" element={<Navigate to="/" replace />} />

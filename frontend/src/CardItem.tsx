@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import { deleteCard, updateCard } from './api'
 import type { Card } from './api'
 import CardEditForm from './CardEditForm'
 import { EditIcon, TrashIcon } from './Icons'
+import { topicHue } from './topics'
 
 type CardItemProps = {
   card: Card
@@ -14,6 +16,11 @@ type CardItemProps = {
 function CardItem({ card, onChanged }: CardItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // The color of the card comes from its topic (the same color as on the practice page).
+  // CSS reads the variable --tile-hue; cards without a topic stay grey.
+  const colorStyle = { '--tile-hue': topicHue(card.topic) } as CSSProperties
+  const tone = card.topic === '' ? ' neutral' : ''
 
   async function handleKnownChange() {
     setError(null)
@@ -53,7 +60,7 @@ function CardItem({ card, onChanged }: CardItemProps) {
 
   if (isEditing) {
     return (
-      <li className="card">
+      <li className={`card editing${tone}`} style={colorStyle}>
         <CardEditForm
           card={card}
           onSaved={handleSaved}
@@ -64,7 +71,17 @@ function CardItem({ card, onChanged }: CardItemProps) {
   }
 
   return (
-    <li className={card.known ? 'card known' : 'card'}>
+    <li
+      className={`card${card.known ? ' known' : ''}${tone}`}
+      style={colorStyle}
+    >
+      {/* A known card gets a green check; the checkbox below says the same in words */}
+      {card.known && (
+        <span className="known-badge" aria-hidden="true">
+          ✓
+        </span>
+      )}
+
       <p className="card-question">{card.question}</p>
       <p className="card-answer">{card.answer}</p>
 
