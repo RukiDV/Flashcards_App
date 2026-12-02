@@ -27,23 +27,39 @@ The two projects are independent: each has its own `package.json`, dependencies,
 | `auth.ts` | Better Auth configuration (GitHub login, MongoDB storage) |
 | `requireAuth.ts` | Middleware: answers 401 unless a valid session exists, and provides the user |
 | `cardsRouter.ts` | The card routes (list, create, update, delete) |
-| `validateCard.ts` | Validation of the request bodies for creating and updating cards |
+| `validateCard.ts` | Validation of the request bodies (create, update) and of the list filters (`known`, `topic`) |
 | `cardModel.ts` | The mongoose `Card` model and the `toCard` function that shapes API responses |
 | `db.ts` | Opens the MongoDB connection |
+| `seed.ts`, `sampleCards.ts` | Developer tool: fills the database with example cards for one user (see "Sample data") |
 | `*.test.ts` | Tests (Vitest + Supertest) |
 
 ### Frontend (`frontend/src`)
 
 | File | Purpose |
 | --- | --- |
-| `main.tsx` | Entry point |
-| `App.tsx` | Header, login and logout, and the states "loading", "server unreachable" and "logged out" |
-| `Cards.tsx` | Loads the card list (SWR) and shows loading, error and empty states |
+| `main.tsx` | Entry point; wraps the app in the router |
+| `App.tsx` | Header, login and logout, navigation, the routes, and the states "loading", "server unreachable" and "logged out" |
+| `Cards.tsx` | The card list (`/`): loads it with SWR, filter buttons (All / Not known / Known), loading, error and empty states |
 | `CardForm.tsx` | Form to add a card; shows the error message of the API |
-| `CardItem.tsx` | One card: known checkbox, delete button, switches to edit mode |
+| `CardItem.tsx` | One card: known checkbox, edit and delete buttons |
 | `CardEditForm.tsx` | Form to edit question, answer and topic of a card |
-| `api.ts` | All requests to the backend, and the frontend `Card` type |
-| `*.test.tsx` | Tests (Vitest + Testing Library) |
+| `Practice.tsx` | The practice page (`/practice`): choose a topic as a tile, or practice the chosen one (`/practice?topic=...`) |
+| `PracticeSession.tsx` | Practices the not known cards of one topic: "I knew it" saves `known: true`, "Not yet" goes on; arrow keys work too |
+| `FlipCard.tsx` | A card with a question side and an answer side that turns around on click |
+| `topics.ts` | Groups the cards by topic (`summarizeTopics`) and gives each topic a color (`topicHue`) |
+| `Icons.tsx` | Small inline SVG icons |
+| `api.ts` | All requests to the backend, the filter helpers, and the frontend `Card` type |
+| `*.test.ts(x)` | Tests (Vitest + Testing Library) |
+
+### Pages
+
+| Address | Page |
+| --- | --- |
+| `/` | My cards: add, edit, mark as known, delete, filter |
+| `/practice` | Choose a topic to practice |
+| `/practice?topic=web` | Practice the cards of one topic (`?topic=` without a value: cards without a topic) |
+
+The pages need a login. Logged-out visitors see the login screen on every address.
 
 ## Setup
 
@@ -94,6 +110,17 @@ npm run dev
 
 Open <http://localhost:5173>. Vite forwards all `/api` requests to the backend, so page and API are one address for the browser. The login cookie travels by itself and the backend needs no CORS settings.
 
+## Sample data
+
+To fill the app with example cards (for a demo), log in once and then run this in `backend/`:
+
+```bash
+npm run seed                    # if there is only one user
+npm run seed -- "Name or email" # to choose the user
+```
+
+The script is a developer tool: the app never uses it. It adds the cards of `src/sampleCards.ts` for that user and skips cards that already exist, so running it twice is safe.
+
 ## Run the tests
 
 Each project has its own tests. They run once and exit. The backend tests use no real database and need no `.env`.
@@ -121,10 +148,29 @@ All errors have the shape `{ "error": "message" }`. A card in a response looks l
 | --- | --- | --- | --- |
 | `GET /api/health` | | `200` `{ "status": "ok" }` | |
 | `GET /api/me` | | `200` the user (`id`, `name`, `image`) | `401` not logged in |
-| `GET /api/cards` | | `200` array of your cards, newest first | `401` |
+| `GET /api/cards` | | `200` array of your cards, newest first (optional filters: see below) | `400` invalid filter, `401` |
 | `POST /api/cards` | `{ question, answer, topic? }` | `201` the new card, `known` is `false` | `400` invalid, `401` |
 | `PUT /api/cards/:id` | `{ question, answer, topic, known }` | `200` the updated card | `400` invalid, `401`, `404` |
 | `DELETE /api/cards/:id` | | `204` without body | `401`, `404` |
+
+### Filters for `GET /api/cards`
+
+Both query parameters are optional and can be combined. The filtering is done by the API, and the filters only ever narrow down **your own** cards.
+
+| Parameter | Values | Result |
+| --- | --- | --- |
+| `known` | `true` or `false` | only cards that are known, or only cards that are not known yet |
+| `topic` | a text | only cards with exactly this topic; an empty value (`?topic=`) means cards without a topic |
+
+Examples:
+
+```
+GET /api/cards?known=false              # cards I do not know yet
+GET /api/cards?topic=web                # cards of the topic "web"
+GET /api/cards?known=false&topic=web    # both together
+```
+
+Any other value for `known` (for example `?known=maybe`), or a repeated parameter (`?topic=a&topic=b`), answers `400` with `{ "error": "..." }`.
 
 ### Rules
 

@@ -38,9 +38,26 @@ async function readErrorMessage(response: Response): Promise<string> {
   return `Request failed with status ${response.status}`
 }
 
-// Loads the cards of the logged-in user.
-export async function fetchCards(): Promise<Card[]> {
-  const response = await fetch('/api/cards')
+// Which cards the list shows
+export type KnownFilter = 'all' | 'notKnown' | 'known'
+
+// The address to load for a filter: the filtering is done by the backend.
+// This address is also the key under which SWR remembers the answer.
+export function cardsUrl(filter: KnownFilter): string {
+  if (filter === 'known') return '/api/cards?known=true'
+  if (filter === 'notKnown') return '/api/cards?known=false'
+  return '/api/cards'
+}
+
+// True for the address of any card list (with or without a filter).
+// Used to tell SWR "reload all card lists".
+export function isCardsKey(key: unknown): boolean {
+  return typeof key === 'string' && key.startsWith('/api/cards')
+}
+
+// Loads the cards of the logged-in user. SWR passes its key (the address) in.
+export async function fetchCards(url = '/api/cards'): Promise<Card[]> {
+  const response = await fetch(url)
   if (!response.ok) {
     throw new Error(await readErrorMessage(response))
   }

@@ -35,6 +35,49 @@ describe("POST /api/cards", () => {
   });
 });
 
+describe("GET /api/cards filters", () => {
+  // Pretend the database has no cards; we only look at the query it receives
+  function fakeFind() {
+    return vi
+      .spyOn(CardModel, "find")
+      .mockReturnValue({ sort: () => Promise.resolve([]) } as never);
+  }
+
+  it("asks the database for not known cards of the logged-in user only", async () => {
+    loginAs("user-1");
+    const find = fakeFind();
+
+    const response = await request(app).get("/api/cards?known=false&topic=web");
+
+    expect(response.status).toBe(200);
+    expect(find).toHaveBeenCalledWith({
+      known: false,
+      topic: "web",
+      owner: "user-1",
+    });
+  });
+
+  it("does not filter when no query is given, but still filters by owner", async () => {
+    loginAs("user-1");
+    const find = fakeFind();
+
+    await request(app).get("/api/cards");
+
+    expect(find).toHaveBeenCalledWith({ owner: "user-1" });
+  });
+
+  it("answers 400 for an invalid known value", async () => {
+    loginAs("user-1");
+    const find = fakeFind();
+
+    const response = await request(app).get("/api/cards?known=maybe");
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "known must be true or false" });
+    expect(find).not.toHaveBeenCalled();
+  });
+});
+
 describe("card of another user", () => {
   // The card belongs to user-2. A fake database that behaves like MongoDB:
   // it only finds the card if the filter contains the right owner.
