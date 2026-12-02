@@ -33,6 +33,7 @@ function Practice() {
       <PracticeSession
         topic={selectedTopic}
         cards={cards.filter((card) => card.topic === selectedTopic)}
+        onChanged={() => mutate()}
       />
     )
   }

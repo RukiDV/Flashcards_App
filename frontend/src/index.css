@@ -331,6 +331,20 @@ button.flip-card:hover:not(:disabled) {
   transform: rotateY(180deg);
 }
 
+/* The two buttons under the card: Not yet (left) and I knew it (right) */
+.practice-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.practice-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .practice-hint {
   margin-top: 12px;
   text-align: center;
