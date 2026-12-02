@@ -253,6 +253,29 @@ button.danger:hover:not(:disabled) {
   gap: 12px;
 }
 
+/* Practice: list of topics to choose from */
+.topic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topic-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.topic-link:hover {
+  border-color: var(--accent);
+}
+
 /* Bottom row of a card: topic on the left, known checkbox on the right */
 .card-footer {
   display: flex;
