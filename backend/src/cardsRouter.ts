@@ -1,18 +1,31 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { CardModel, toCard } from "./cardModel.js";
-import { validateCardUpdate, validateNewCard } from "./validateCard.js";
+import {
+  validateCardFilter,
+  validateCardUpdate,
+  validateNewCard,
+} from "./validateCard.js";
 
 // The router is mounted behind requireAuth in app.ts, so every route in it is protected.
 export const cardsRouter = Router();
 
 // GET /api/cards: list the cards of the logged-in user (and only theirs)
-cardsRouter.get("/", async (_req, res) => {
-  // The filter { owner } is what keeps other users' cards out of the list.
+// Optional filters: ?known=true|false and ?topic=text (can be combined)
+cardsRouter.get("/", async (req, res) => {
+  const result = validateCardFilter(req.query);
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+
+  // The owner is added LAST and is always part of the query. It is what keeps
+  // other users' cards out of the list, whatever the filters say.
   // Newest cards first.
-  const cards = await CardModel.find({ owner: res.locals.user.id }).sort({
-    _id: -1,
-  });
+  const cards = await CardModel.find({
+    ...result.filter,
+    owner: res.locals.user.id,
+  }).sort({ _id: -1 });
 
   res.status(200).json(cards.map(toCard));
 });

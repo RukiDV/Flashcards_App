@@ -11,6 +11,38 @@ export type NewCardInput = {
 // Either an error message for the client, or the cleaned-up data.
 type ValidationResult = { error: string } | { data: NewCardInput };
 
+// Optional filters of GET /api/cards. A missing field means "do not filter by it".
+export type CardFilter = { known?: boolean; topic?: string };
+
+type FilterValidationResult = { error: string } | { filter: CardFilter };
+
+// Checks the query string of GET /api/cards (?known=false&topic=web).
+// Everything in a query string is text (or a list of texts), so we check it.
+export function validateCardFilter(
+  query: Record<string, unknown>,
+): FilterValidationResult {
+  const { known, topic } = query;
+  const filter: CardFilter = {};
+
+  if (known !== undefined) {
+    if (known !== "true" && known !== "false") {
+      return { error: "known must be true or false" };
+    }
+    filter.known = known === "true";
+  }
+
+  if (topic !== undefined) {
+    // ?topic=a&topic=b would arrive as a list
+    if (typeof topic !== "string") {
+      return { error: "topic must be a single text" };
+    }
+    // Topics are stored trimmed, so we search for the trimmed text
+    filter.topic = topic.trim();
+  }
+
+  return { filter };
+}
+
 export type UpdateCardInput = NewCardInput & { known: boolean };
 
 type UpdateValidationResult = { error: string } | { data: UpdateCardInput };
