@@ -584,6 +584,46 @@ input[type='checkbox'] {
   opacity: 0.65;
 }
 
+/* Title of the card list with the filter buttons next to it */
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 32px 0 12px;
+}
+
+.list-header h2 {
+  margin: 0;
+}
+
+/* Filter buttons: look like the tabs; the switched-on one is colored */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-bar button {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.filter-bar button:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.filter-bar button[aria-pressed='true'],
+.filter-bar button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
 /* Square buttons that only contain an icon (edit, delete) */
 .icon-button {
   display: inline-flex;
