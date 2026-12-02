@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { deleteCard, updateCard } from './api'
 import type { Card } from './api'
 import CardEditForm from './CardEditForm'
+import { EditIcon, TrashIcon } from './Icons'
 
 type CardItemProps = {
   card: Card
@@ -79,11 +80,22 @@ function CardItem({ card, onChanged }: CardItemProps) {
             />
             <span>Known</span>
           </label>
-          <button className="secondary" onClick={() => setIsEditing(true)}>
-            Edit
+          {/* Icon-only buttons need a label for screen readers (aria-label) */}
+          <button
+            className="secondary icon-button"
+            onClick={() => setIsEditing(true)}
+            aria-label="Edit card"
+            title="Edit card"
+          >
+            <EditIcon />
           </button>
-          <button className="secondary danger" onClick={handleDelete}>
-            Delete
+          <button
+            className="secondary danger icon-button"
+            onClick={handleDelete}
+            aria-label="Delete card"
+            title="Delete card"
+          >
+            <TrashIcon />
           </button>
         </div>
       </div>

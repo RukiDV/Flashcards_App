@@ -2,6 +2,7 @@ import { Navigate, NavLink, Route, Routes } from 'react-router'
 import useSWR from 'swr'
 import { fetchMe, signInWithGitHub, signOut } from './api'
 import Cards from './Cards'
+import { GitHubIcon } from './Icons'
 import Practice from './Practice'
 
 function App() {
@@ -50,9 +51,19 @@ function App() {
 
       {/* Backend answered "not logged in" (user is null) */}
       {!isLoading && !error && user === null && (
-        <div className="panel">
-          <p>Log in to manage your own flashcards.</p>
-          <button onClick={signInWithGitHub}>Log in with GitHub</button>
+        <div className="panel login">
+          <span className="login-emoji" aria-hidden="true">
+            🃏
+          </span>
+          <h2>Learn with flashcards</h2>
+          <p className="muted">
+            Create your own cards, practice them by topic and keep track of what
+            you already know.
+          </p>
+          <button className="github-button" onClick={signInWithGitHub}>
+            <GitHubIcon />
+            <span>Log in with GitHub</span>
+          </button>
         </div>
       )}
 
