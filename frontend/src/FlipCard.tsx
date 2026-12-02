@@ -19,10 +19,12 @@ function FlipCard({ question, answer, isFlipped, onFlip }: FlipCardProps) {
       <span className="flip-card-inner">
         {/* aria-hidden hides the side that is turned away from screen readers */}
         <span className="flip-face flip-front" aria-hidden={isFlipped}>
-          {question}
+          <span className="flip-label">Question</span>
+          <span className="flip-text">{question}</span>
         </span>
         <span className="flip-face flip-back" aria-hidden={!isFlipped}>
-          {answer}
+          <span className="flip-label">Answer</span>
+          <span className="flip-text">{answer}</span>
         </span>
       </span>
     </button>

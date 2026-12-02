@@ -1,8 +1,9 @@
+import type { CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import useSWR from 'swr'
 import { fetchCards } from './api'
 import PracticeSession from './PracticeSession'
-import { summarizeTopics } from './topics'
+import { summarizeTopics, topicHue } from './topics'
 
 // Practice page: first choose a topic, then practice its cards.
 // The chosen topic is in the address: /practice?topic=web
@@ -52,21 +53,38 @@ function Practice() {
   return (
     <section>
       <h2>Choose a topic</h2>
-      <ul className="topic-list">
-        {topics.map(({ topic, total, toLearn }) => (
-          <li key={topic}>
-            {/* URLSearchParams takes care of special characters in the topic */}
-            <Link
-              className="card topic-link"
-              to={`/practice?${new URLSearchParams({ topic })}`}
-            >
-              <span>{topic || 'No topic'}</span>
-              <span className="muted">
-                {toLearn} to learn, {total} in total
-              </span>
-            </Link>
-          </li>
-        ))}
+      <ul className="topic-grid">
+        {topics.map(({ topic, total, toLearn }) => {
+          const knownCount = total - toLearn
+          const percent = Math.round((knownCount / total) * 100)
+          // [...topic][0] is the first character (also works for emoji)
+          const letter = ([...topic][0] ?? '•').toUpperCase()
+
+          return (
+            <li key={topic}>
+              {/* URLSearchParams takes care of special characters in the topic */}
+              <Link
+                className={topic === '' ? 'topic-tile neutral' : 'topic-tile'}
+                to={`/practice?${new URLSearchParams({ topic })}`}
+                // The color of the tile comes from the name; CSS reads --tile-hue
+                style={{ '--tile-hue': topicHue(topic) } as CSSProperties}
+              >
+                <span className="topic-badge" aria-hidden="true">
+                  {letter}
+                </span>
+                <span className="topic-name">{topic || 'No topic'}</span>
+                <span className="muted topic-stats">
+                  {toLearn === 0 ? 'All known' : `${toLearn} to learn`} · {total}{' '}
+                  {total === 1 ? 'card' : 'cards'}
+                </span>
+                {/* The text above already says it, so screen readers skip the bar */}
+                <span className="progress progress-small" aria-hidden="true">
+                  <span className="progress-fill" style={{ width: `${percent}%` }} />
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

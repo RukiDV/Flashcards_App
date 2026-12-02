@@ -4,6 +4,10 @@ import { updateCard } from './api'
 import type { Card } from './api'
 import FlipCard from './FlipCard'
 
+// The card turns for 0.6 seconds (see index.css). After half of that it is
+// edge-on and nothing is visible, so that is the moment to swap the card.
+const HALF_TURN_MS = 300
+
 type PracticeSessionProps = {
   // The chosen topic ('' means cards without a topic)
   topic: string
@@ -27,6 +31,11 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
   // (An empty deck has no current card.)
   const current = deck.length > 0 ? deck[index % deck.length] : undefined
 
+  // For the progress bar
+  const knownCount = cards.length - deck.length
+  const percent =
+    cards.length === 0 ? 0 : Math.round((knownCount / cards.length) * 100)
+
   // Right arrow: the card is known. Save it; it then leaves the stack.
   async function handleKnown() {
     if (!current || !isFlipped || isSaving) return
@@ -41,7 +50,10 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
         topic: current.topic,
         known: true,
       })
+      // Turn the card back first, and swap the card while it is edge-on.
+      // Otherwise the answer of the next card would flash for a moment.
       setIsFlipped(false)
+      await new Promise((resolve) => setTimeout(resolve, HALF_TURN_MS))
       // Reload the cards; the known card disappears from the deck
       await onChanged()
     } catch (err) {
@@ -56,7 +68,8 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
     if (!current || !isFlipped || isSaving) return
 
     setIsFlipped(false)
-    setIndex(index + 1)
+    // Swap the card while it is edge-on, so the next answer does not flash
+    setTimeout(() => setIndex((previous) => previous + 1), HALF_TURN_MS)
   }
 
   // Keyboard: arrow keys do the same as the two buttons.
@@ -79,7 +92,20 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
 
       {current ? (
         <>
-          <p className="muted">{deck.length} cards to learn</p>
+          <div
+            className="progress"
+            role="progressbar"
+            aria-label="Cards known"
+            aria-valuemin={0}
+            aria-valuemax={cards.length}
+            aria-valuenow={knownCount}
+          >
+            <div className="progress-fill" style={{ width: `${percent}%` }} />
+          </div>
+          <p className="muted progress-label">
+            {knownCount} of {cards.length} cards known
+          </p>
+
           <FlipCard
             question={current.question}
             answer={current.answer}
@@ -95,14 +121,18 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
 
           <div className="practice-actions">
             <button
-              className="secondary"
+              className="btn-warn"
               onClick={handleNotYet}
               disabled={!isFlipped || isSaving}
             >
               <span aria-hidden="true">←</span>
               <span>Not yet</span>
             </button>
-            <button onClick={handleKnown} disabled={!isFlipped || isSaving}>
+            <button
+              className="btn-success"
+              onClick={handleKnown}
+              disabled={!isFlipped || isSaving}
+            >
               <span>I knew it</span>
               <span aria-hidden="true">→</span>
             </button>
@@ -115,7 +145,15 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
           </p>
         </>
       ) : (
-        <p className="panel">You know all cards of this topic!</p>
+        <div className="panel practice-done">
+          <h3>
+            <span aria-hidden="true">🎉</span> All done!
+          </h3>
+          <p className="muted">You know all {cards.length} cards of this topic.</p>
+          <Link className="button-link" to="/practice">
+            Back to topics
+          </Link>
+        </div>
       )}
     </section>
   )

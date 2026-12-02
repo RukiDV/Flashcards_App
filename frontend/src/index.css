@@ -9,6 +9,15 @@
   --accent-hover: #4338ca;
   --danger-bg: #fef2f2;
   --danger-text: #b91c1c;
+  /* Text color on top of a colored button */
+  --on-accent: #ffffff;
+  /* "I knew it" (green) and "Not yet" (amber) */
+  --success: #15803d;
+  --success-hover: #166534;
+  --warn: #b45309;
+  --warn-hover: #92400e;
+  --shadow: 0 6px 20px rgba(31, 36, 48, 0.1);
+  --shadow-hover: 0 12px 28px rgba(31, 36, 48, 0.18);
   --radius: 10px;
 
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -28,6 +37,14 @@
     --accent-hover: #6366f1;
     --danger-bg: #3b1d1d;
     --danger-text: #fca5a5;
+    /* Light colors need dark text to stay readable */
+    --on-accent: #0b1020;
+    --success: #4ade80;
+    --success-hover: #22c55e;
+    --warn: #fbbf24;
+    --warn-hover: #f59e0b;
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -100,7 +117,7 @@ h2 {
 /* NavLink adds the class "active" to the link of the current page */
 .nav a.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Buttons */
@@ -110,7 +127,7 @@ button {
   border: none;
   border-radius: var(--radius);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
 }
 
@@ -253,34 +270,89 @@ button.danger:hover:not(:disabled) {
   gap: 12px;
 }
 
-/* Practice: list of topics to choose from */
-.topic-list {
+/* Practice: topics as colored tiles in a grid.
+   As many columns as fit, each at least 180px wide (one column on a phone). */
+.topic-grid {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.topic-tile {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.topic-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
   color: inherit;
   text-decoration: none;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
 }
 
-.topic-link:hover {
-  border-color: var(--accent);
+.topic-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Round badge with the first letter. The color comes from --tile-hue,
+   which is set on each tile in Practice.tsx. */
+.topic-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: hsl(var(--tile-hue, 240) 65% 42%);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.topic-tile.neutral .topic-badge {
+  background: var(--text-muted);
+}
+
+.topic-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.topic-stats {
+  font-size: 0.85rem;
+}
+
+/* A thinner progress bar, in the color of the tile */
+.progress-small {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 8px;
+}
+
+.topic-tile .progress-fill {
+  display: block;
+  background: hsl(var(--tile-hue, 240) 65% 50%);
+}
+
+.topic-tile.neutral .progress-fill {
+  background: var(--text-muted);
 }
 
 /* Flip card: two faces in the same place; the inner part turns around */
 .flip-card {
   display: block;
   width: 100%;
-  height: 220px;
+  height: 260px;
   padding: 0;
   border: none;
   background: none;
@@ -289,11 +361,21 @@ button.danger:hover:not(:disabled) {
   cursor: pointer;
   /* Gives the turn a 3D look: the nearer edge looks bigger */
   perspective: 1000px;
+  transition: transform 0.2s;
 }
 
 /* Undo the general button hover color for the card */
 button.flip-card:hover:not(:disabled) {
   background: none;
+}
+
+/* The card lifts a little when the mouse is over it, and its shadow grows */
+.flip-card:hover {
+  transform: translateY(-4px);
+}
+
+.flip-card:hover .flip-face {
+  box-shadow: var(--shadow-hover);
 }
 
 .flip-card-inner {
@@ -314,21 +396,112 @@ button.flip-card:hover:not(:disabled) {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   padding: 24px;
   overflow: auto;
-  font-size: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
   /* A face that points away from the viewer is not drawn */
   backface-visibility: hidden;
 }
 
-/* The back face starts turned around, so it is hidden until the card turns */
+/* Small "QUESTION" / "ANSWER" label at the top of a face */
+.flip-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.flip-text {
+  font-size: 1.4rem;
+  font-weight: 500;
+  /* Very long words must not break out of the card */
+  overflow-wrap: anywhere;
+}
+
+/* The back face starts turned around, so it is hidden until the card turns.
+   It gets a colorful background, so the turn also changes the mood. */
 .flip-back {
   transform: rotateY(180deg);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.flip-back .flip-label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Progress bar above the card */
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  transition: width 0.4s;
+}
+
+.progress-label {
+  margin: 6px 0 20px;
+  font-size: 0.9rem;
+}
+
+/* Colored action buttons in practice mode */
+button.btn-success {
+  background: var(--success);
+  color: var(--on-accent);
+}
+
+button.btn-success:hover:not(:disabled) {
+  background: var(--success-hover);
+}
+
+button.btn-warn {
+  background: var(--warn);
+  color: var(--on-accent);
+}
+
+button.btn-warn:hover:not(:disabled) {
+  background: var(--warn-hover);
+}
+
+/* "All done" screen */
+.practice-done {
+  padding: 40px 16px;
+}
+
+.practice-done h3 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+/* A link that looks like a button */
+a.button-link {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
+a.button-link:hover {
+  background: var(--accent-hover);
 }
 
 /* The two buttons under the card: Not yet (left) and I knew it (right) */
@@ -353,7 +526,19 @@ button.flip-card:hover:not(:disabled) {
 
 /* Respect users who turned animations off in their system settings */
 @media (prefers-reduced-motion: reduce) {
-  .flip-card-inner {
+  .flip-card,
+  .flip-card-inner,
+  .flip-face,
+  .progress-fill {
+    transition: none;
+  }
+
+  .flip-card:hover,
+  .topic-tile:hover {
+    transform: none;
+  }
+
+  .topic-tile {
     transition: none;
   }
 }

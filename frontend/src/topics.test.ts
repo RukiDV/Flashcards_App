@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from './api'
-import { summarizeTopics } from './topics'
+import { summarizeTopics, topicHue } from './topics'
+
+describe('topicHue', () => {
+  it('always gives the same color for the same topic', () => {
+    expect(topicHue('web')).toBe(topicHue('web'))
+  })
+
+  it('gives a color on the color wheel (0 to 359)', () => {
+    for (const topic of ['', 'web', 'css', 'Web & CSS', 'a very long topic name']) {
+      expect(topicHue(topic)).toBeGreaterThanOrEqual(0)
+      expect(topicHue(topic)).toBeLessThan(360)
+    }
+  })
+
+  it('gives different colors to different topics', () => {
+    expect(topicHue('web')).not.toBe(topicHue('css'))
+  })
+})
 
 function card(id: string, topic: string, known: boolean): Card {
   return { id, question: 'Q', answer: 'A', topic, known }

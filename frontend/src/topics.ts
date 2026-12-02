@@ -8,6 +8,17 @@ export type TopicSummary = {
   toLearn: number
 }
 
+// Turns a topic name into a color (a "hue" from 0 to 359 on the color wheel).
+// The same name always gives the same color.
+export function topicHue(topic: string): number {
+  let hash = 0
+  for (const char of topic) {
+    // Mix in each character; % 360 keeps the number on the color wheel
+    hash = (hash * 31 + char.charCodeAt(0)) % 360
+  }
+  return hash
+}
+
 // Groups the cards by topic and counts them.
 // Topics are sorted alphabetically; the empty topic comes last.
 export function summarizeTopics(cards: Card[]): TopicSummary[] {
