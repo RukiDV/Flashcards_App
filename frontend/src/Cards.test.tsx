@@ -24,7 +24,7 @@ describe('Cards filter', () => {
     // A fresh SWR cache, so earlier tests cannot answer the request
     render(
       <SWRConfig value={{ provider: () => new Map() }}>
-        <Cards />
+        <Cards userName="Test User" />
       </SWRConfig>,
     )
 

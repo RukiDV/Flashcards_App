@@ -86,7 +86,7 @@ function PracticeSession({ topic, cards, onChanged }: PracticeSessionProps) {
   })
 
   return (
-    <section>
+    <section className="practice-session">
       <Link to="/practice">Back to all topics</Link>
       <h2>{topic || 'No topic'}</h2>
 
